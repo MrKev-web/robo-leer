@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROBO LEER – Graad 4 Coding &amp; Robotics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF3FF;color:#1A1A2E;min-height:100vh}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#fff}
+
+/* ─ Animations ─ */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.bob{animation:bob 2.2s ease-in-out infinite;display:inline-block}
+.pop{animation:pop .35s ease-out both}
+.shake{animation:shake .4s ease-out}
+
+/* ─ Buttons ─ */
+.btn{border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;transition:transform .1s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.96)}
+.btn-blue{background:#185FA5;color:#fff;padding:12px 22px;font-size:15px}
+.btn-orange{background:#BA7517;color:#fff;padding:12px 22px;font-size:15px}
+.btn-green{background:#0F6E56;color:#fff;padding:12px 22px;font-size:15px}
+.btn-purple{background:#534AB7;color:#fff;padding:12px 22px;font-size:15px}
+.btn-wa{background:#25D366;color:#fff;padding:12px 22px;font-size:15px}
+.btn-gray{background:#888;color:#fff;padding:8px 14px;font-size:13px}
+.btn-sm{padding:8px 14px;font-size:13px}
+.btn-full{width:100%}
+
+/* ─ Cards ─ */
+.card{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px}
+.card-success{background:#E0F7F4;border-color:#0F6E56}
+.card-error{background:#FCEBEB;border-color:#A32D2D}
+.card-info{background:#E6F1FB;border-color:#185FA5}
+.card-purple{background:#EEEDFE;border-color:#534AB7}
+.card-warn{background:#FAEEDA;border-color:#BA7517}
+
+/* ─ Steps ─ */
+.step{padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13px;transition:all .15s;line-height:1.4}
+.step:not(.disabled):not(.locked):hover{border-color:#185FA5;background:#E6F1FB}
+.step.chosen{background:#E0F7F4;border-color:#0F6E56;cursor:default}
+.step.wrong-sel{background:#FCEBEB;border-color:#A32D2D;cursor:default}
+.step.bug-found{background:#E0F7F4;border-color:#0F6E56}
+.step.disabled{opacity:.4;cursor:default}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#185FA5;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.step-num.ok{background:#0F6E56}
+.step-num.dim{background:#CBD5E0}
+
+/* ─ Speech bubble ─ */
+.bub{background:#E6F1FB;border-left:3px solid #185FA5;border-radius:0 10px 10px 0;padding:10px 14px;font-size:13px;line-height:1.6;font-style:italic;margin:10px 0}
+
+/* ─ Progress ─ */
+.prog{height:7px;background:#E2E8F0;border-radius:4px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;background:#185FA5;border-radius:4px;transition:width .5s}
+
+/* ─ Grid ─ */
+.grid-cell{width:68px;height:68px;border:1.5px solid #CBD5E0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:all .2s;background:#fff}
+.grid-cell.robot{background:#E6F1FB;box-shadow:0 0 0 2.5px #185FA5}
+.grid-cell.target{background:#FAEEDA;box-shadow:0 0 0 2.5px #BA7517}
+
+/* ─ Screen layout ─ */
+.scr{padding:16px 14px 36px}
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-top:8px}
+.back{background:none;border:none;font-size:22px;cursor:pointer;color:#888;padding:4px;line-height:1}
+.htitle{font-weight:700;font-size:16px}
+.hsub{font-size:11px;color:#888;margin-top:2px}
+
+/* ─ Lesson cards ─ */
+.lcard{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;margin-bottom:12px;transition:all .2s}
+.lcard:active{transform:scale(.98)}
+.lcard.done{box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.licon{font-size:34px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex-shrink:0}
+
+/* ─ Chat ─ */
+.chat-box{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:300px;overflow-y:auto;margin-bottom:12px;padding-right:4px}
+.msg-a{align-self:flex-start;background:#E6F1FB;border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:85%;font-size:13px;line-height:1.6;color:#1A1A2E}
+.msg-u{align-self:flex-end;background:#185FA5;color:#fff;border-radius:14px 4px 14px 14px;padding:10px 14px;max-width:85%;font-size:13px;line-height:1.6}
+.cin-row{display:flex;gap:8px}
+.cin{flex:1;padding:10px 14px;border-radius:24px;border:1.5px solid #E2E8F0;font-size:14px;font-family:inherit;outline:none}
+.cin:focus{border-color:#185FA5}
+.csend{width:44px;height:44px;border-radius:50%;background:#185FA5;border:none;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qbtn{font-size:12px;padding:6px 10px;border-radius:8px;background:#F0F4FF;border:1px solid #E2E8F0;cursor:pointer;font-family:inherit;color:#555}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   TEACHER CONFIGURATION – CHANGE THIS NUMBER
+   Juffrou/Meneer: vervang met jou WhatsApp-nommer (geen + of spasies)
+   Teacher: replace with your WhatsApp number (no + or spaces)
+   ════════════════════════════════════════════════════════════════════ */
+const TEACHER_NUMBER = "27XXXXXXXXXX";
+
+/* ─ Helpers ─ */
+const wa = msg => `https://wa.me/${TEACHER_NUMBER}?text=${encodeURIComponent(msg)}`;
+const today = () => new Date().toLocaleDateString("en-ZA");
+const starsHtml = (n, max=3) =>
+  Array.from({length:max},(_,i)=>`<span style="font-size:22px;opacity:${i<n?1:.18}">★</span>`).join("");
+const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+
+/* ─ Curriculum Data ─ */
+const SANDWICH = [
+  {id:1, af:"Vat twee snye brood", en:"Take two slices of bread 🍞"},
+  {id:2, af:"Smeer botter",        en:"Spread butter 🧈"},
+  {id:3, af:"Sit die vulsel",      en:"Add the filling 🧀"},
+  {id:4, af:"Plaas tweede sny bo-op", en:"Place 2nd slice on top 🍞"},
+  {id:5, af:"Sny in die helfte",   en:"Cut in half ✂️"},
+  {id:6, af:"Geniet jou toebroodjie!", en:"Enjoy your sandwich! 😋"},
+];
+
+const DEBUG_STEPS = [
+  {id:1, t:"🚶 Loop badkamer toe / Walk to bathroom",   bug:false},
+  {id:2, t:"🪥 Vat tandeborstel / Pick up toothbrush", bug:false},
+  {id:3, t:"🦷 BORSEL TANDE / BRUSH TEETH ← ?",        bug:true},
+  {id:4, t:"🟦 Sit tandepasta / Put on toothpaste",    bug:false},
+  {id:5, t:"💧 Spoel mond / Rinse mouth",               bug:false},
+];
+
+/* ─ Offline ROBO Chat ─ */
+const CHAT_KB = [
+  {k:["hallo","hello","hi ","hey ","howzit","goeie","sawubona"],
+   r:"Hallo! Dis lekker om van jou te hoor! 😊 Wat wil jy leer vandag? / Hello! Great to hear from you! What do you want to learn today?"},
+  {k:["algoritme","algorithm","recipe","resep","stap","step"],
+   r:"'n Algoritme is soos 'n resep — stap vir stap instruksies! As jy die volgorde verander, sal jou toebroodjie nie lekker wees nie! 🥪 / An algorithm is like a recipe — step by step instructions! Change the order and your sandwich won't be nice!"},
+  {k:["lus","loop","repeat","herhaal","patroon","pattern"],
+   r:"'n Lus/loop sê: 'Doen dit X keer!' REPEAT 3 { Klap; Stamp } is makliker as 6 aparte instruksies! 🔄 / A loop says: 'Do this X times!' REPEAT 3 { Clap; Stamp } is easier than 6 separate instructions!"},
+  {k:["debug","ontfout","bug","fout","error","verkeerd","wrong","broken","stukkend"],
+   r:"Ontfout/debugging beteken om die FOUT in jou program te vind en reg te stel! Stap vir stap. Selfs NASA-programmeerders ontfout! 🐛 / Debugging means finding and fixing the BUG in your program! Step by step. Even NASA programmers debug!"},
+  {k:["robot"],
+   r:"Robotte voer instruksies uit! In SA gebruik ons robotte in myne, hospitale en fabriekte. Ek is ook 'n robot — ROBO tot jou diens! 🤖 / Robots carry out instructions! In SA we use robots in mines, hospitals and factories. I'm a robot too — ROBO at your service!"},
+  {k:["scratch","program","kodeer","code","kodering","coding","rekenaar","computer"],
+   r:"Scratch is 'n programmeringstaal VIR KINDERS! Jy sleep blokkies om programme te bou — soos LEGO! Besoek scratch.mit.edu. 🖥️ / Scratch is a programming language FOR KIDS! You drag blocks to build programs — like LEGO! Visit scratch.mit.edu."},
+  {k:["grid","rooster","navigeer","navigate","pyltjie","arrow"],
+   r:"'n Rooster/grid het rye (1,2,3) en kolomme (A,B,C,D). Ons gebruik pyltjies (↑↓←→) om te navigeer — soos 'n robot op 'n skaakbord! 🗺️ / A grid has rows (1,2,3) and columns (A,B,C,D). We use arrows to navigate — like a robot on a chessboard!"},
+  {k:["volgorde","sequence","order","regte"],
+   r:"Volgorde/Sequencing is die REGTE volgorde van stappe. Skoene VOOR sokkies sal nie werk nie! Algoritmes het altyd 'n regte volgorde! / Sequencing is the CORRECT order of steps. Shoes BEFORE socks won't work! Algorithms always have a correct order!"},
+  {k:["help","hulp","stuck","vasval","verstaan","understand","moeilik","difficult","confused"],
+   r:"Geen probleem! 💪 Probeer die les van voor af. Lees elke instruksie baie versigtig. Vra jou juffrou/meneer as jy nog hulp nodig het. Jy kan dit doen! / No problem! Try the lesson from the start. Read each instruction very carefully. Ask your teacher if you still need help. You can do it!"},
+  {k:["klaar","done","finished","voltooi","complete","gewon","won","geskep"],
+   r:"Fantasties! Jy is 'n superster! 🌟 Moenie vergeet om jou werk via WhatsApp aan jou juffrou/meneer te stuur nie! / Fantastic! You're a superstar! Don't forget to submit your work via WhatsApp to your teacher!"},
+];
+
+function getRoboReply(input) {
+  const low = input.toLowerCase();
+  for (const entry of CHAT_KB) {
+    if (entry.k.some(k => low.includes(k))) return entry.r;
+  }
+  return `Goeie vraag! 🤖 Kodering leer ons om probleme stap-vir-stap op te los. Watter les wil jy probeer? Les 1 (Algoritme), Les 2 (Rooster), Les 3 (Ontfout) of Les 4 (Lusse)? / Great question! Coding teaches us to solve problems step-by-step. Which lesson do you want to try?`;
+}
+
+/* ─ Application State ─ */
+const S = {
+  screen: "splash", name: "",
+  done: {1:false,2:false,3:false,4:false},
+  stars: {1:0,2:0,3:0,4:0},
+  _shuffled: null, avail1: null, chosen1: [], res1: null,
+  pos: {r:0,c:0}, path2: [], won2: false,
+  sel3: null, res3: null,
+  loop4: 3, done4: false,
+  msgs: [{r:"a",t:"Hallo! Ek is ROBO! 🤖 Ek werk SONDER internet / I work WITHOUT internet! Vra my oor algoritmes, lusse, ontfout of robotte! / Ask me about algorithms, loops, debugging or robots!"}],
+};
+
+const TARGET = {r:2,c:3};
+const COLS = ["A","B","C","D"];
+const ROWS = ["1","2","3"];
+
+if (!S._shuffled) {
+  S._shuffled = shuffle(SANDWICH);
+  S.avail1 = S._shuffled.map(x=>x.id);
+}
+
+/* ─ Robot SVG ─ */
+function robo(mood="happy", sz=72) {
+  const mouths = {
+    happy:     `<path d="M30 63 Q50 76 70 63" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    sad:       `<path d="M33 70 Q50 61 67 70" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    thinking:  `<line x1="33" y1="66" x2="67" y2="66" stroke="white" stroke-width="4" stroke-linecap="round"/>`,
+    surprised: `<ellipse cx="50" cy="67" rx="10" ry="8" fill="white"/>`,
+  };
+  return `<svg viewBox="0 0 100 106" width="${sz}" height="${sz*1.06}" aria-hidden="true" focusable="false">
+<rect x="47" y="2" width="6" height="14" rx="3" fill="#185FA5"/>
+<circle cx="50" cy="2" r="7" fill="#BA7517"/>
+<rect x="6" y="14" width="88" height="62" rx="16" fill="#185FA5"/>
+<rect x="6" y="14" width="88" height="20" rx="16" fill="#1262BB"/>
+<circle cx="6" cy="45" r="7" fill="#0F4F9E"/>
+<circle cx="94" cy="45" r="7" fill="#0F4F9E"/>
+<ellipse cx="34" cy="42" rx="13" ry="12" fill="white"/>
+<ellipse cx="66" cy="42" rx="13" ry="12" fill="white"/>
+<circle cx="34" cy="42" r="8" fill="#0D47A1"/>
+<circle cx="66" cy="42" r="8" fill="#0D47A1"/>
+<circle cx="37" cy="39" r="2.5" fill="white"/>
+<circle cx="69" cy="39" r="2.5" fill="white"/>
+<circle cx="20" cy="56" r="4" fill="#BA7517" opacity=".7"/>
+<circle cx="80" cy="56" r="4" fill="#BA7517" opacity=".7"/>
+${mouths[mood]||mouths.happy}
+<rect x="22" y="78" width="56" height="26" rx="10" fill="#0F4F9E"/>
+<circle cx="38" cy="91" r="6" fill="#185FA5"/>
+<circle cx="50" cy="91" r="6" fill="#BA7517"/>
+<circle cx="62" cy="91" r="6" fill="#0F6E56"/>
+</svg>`;
+}
+
+/* ─ Render Entry ─ */
+function render() {
+  const screens = {
+    splash: splashScreen, home: homeScreen,
+    lesson1: lesson1Screen, lesson2: lesson2Screen,
+    lesson3: lesson3Screen, lesson4: lesson4Screen,
+    chat: chatScreen,
+  };
+  (screens[S.screen] || splashScreen)();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SPLASH
+══════════════════════════════════════════════════════════════════ */
+function splashScreen() {
+  document.getElementById("app").innerHTML = `
+<div class="scr" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:28px">
+  <div class="bob pop">${robo("happy",110)}</div>
+  <div style="text-align:center">
+    <div style="font-size:38px;font-weight:900;color:#185FA5;letter-spacing:-1px">ROBO<span style="color:#BA7517">LEER</span></div>
+    <div style="font-size:12px;color:#888;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;margin-top:4px">Graad 4 · Grade 4 · Coding &amp; Robotics</div>
+  </div>
+  <div class="bub">Hallo! Ek is ROBO! Ek gaan jou leer hoe om te kodeer! 🚀 / Hello! I'm ROBO! I'll teach you how to code!</div>
+  <div class="card" style="width:100%;max-width:360px" class="pop">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:#185FA5">👋 Wat is jou naam? / What is your name?</div>
+    <input id="nIn" placeholder="Tik jou naam / Type your name..." style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #CBD5E0;font-size:15px;font-family:inherit;outline:none;margin-bottom:12px"/>
+    <button class="btn btn-orange btn-full" onclick="startApp()">🚀 Laat ons begin! / Let's Begin!</button>
+  </div>
+  <div style="font-size:12px;color:#aaa;text-align:center;line-height:1.9">
+    📱 Werk op jou foon! / Works on your phone!<br>
+    ✅ Geen internet nodig vir aktiwiteite / No internet needed for activities<br>
+    💬 Stuur jou werk via WhatsApp aan jou Juffrou/Meneer<br>Submit your work via WhatsApp to your teacher
+  </div>
+  <div style="font-size:11px;color:#bbb;text-align:center">
+    Laerskool Warrenton · Frances Baard District · Northern Cape
+  </div>
+</div>`;
+  setTimeout(() => {
+    const el = document.getElementById("nIn");
+    if (el) { el.focus(); el.onkeydown = e => { if (e.key==="Enter") startApp(); }; }
+  }, 60);
+}
+
+function startApp() {
+  const n = (document.getElementById("nIn")||{}).value || "";
+  if (n.trim()) { S.name = n.trim(); S.screen = "home"; render(); }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HOME
+══════════════════════════════════════════════════════════════════ */
+function homeScreen() {
+  const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
+  const pct = Math.round((total/12)*100);
+  const lessons = [
+    {n:1, icon:"🧩", t:"Algoritme / Algorithm", sub:"Stap vir stap / Step by step", color:"#185FA5", bg:"#E6F1FB", caps:"C1, C2"},
+    {n:2, icon:"🗺️", t:"Rooster / Grid",        sub:"Help ROBO beweeg! / Move ROBO!", color:"#BA7517", bg:"#FAEEDA", caps:"C2, C3"},
+    {n:3, icon:"🐛", t:"Ontfout / Debug",        sub:"Vind die fout! / Find the bug!", color:"#0F6E56", bg:"#E0F7F4", caps:"C4"},
+    {n:4, icon:"🔄", t:"Lusse / Loops",          sub:"Herhaal! / Repeat!",            color:"#534AB7", bg:"#EEEDFE", caps:"C5, C6"},
+  ];
+
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-top:8px">
+    <div class="bob">${robo("happy",58)}</div>
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:800;color:#185FA5">Hallo, ${S.name}! 👋</div>
+      <div style="font-size:12px;color:#888;margin-top:2px">${total} van/of 12 sterre/stars</div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#aaa;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px">Kies jou les / Choose your lesson</div>
+  ${lessons.map(l => `
+  <div class="lcard ${S.done[l.n]?"done":""}" style="${S.done[l.n]?`border-color:${l.color}`:""};" onclick="S.screen='lesson${l.n}';render()">
+    <div class="licon" style="background:${l.bg}">${l.icon}</div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:15px;color:${l.color}">Les ${l.n}: ${l.t}</div>
+      <div style="font-size:12px;color:#777;margin-top:2px">${l.sub}</div>
+      <div style="font-size:10px;color:#bbb;margin-top:3px">CAPS: ${l.caps}</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">${S.done[l.n] ? starsHtml(S.stars[l.n]) : '<span style="font-size:22px;color:#aaa">▶</span>'}</div>
+  </div>`).join("")}
+  <div style="border-top:1px solid #F0F0F0;margin-top:4px;padding-top:14px">
+    <button class="btn btn-blue" onclick="S.screen='chat';render()">🤖 Gesels met ROBO / Chat with ROBO</button>
+  </div>
+  <div style="margin-top:14px;background:#FFFDE7;border:1px solid #FFD000;border-radius:10px;padding:10px 12px;font-size:12px;color:#664D00;line-height:1.6">
+    📌 <strong>Laerskool Warrenton – Graad 4 Coding &amp; Robotics 2026</strong><br>
+    Opvoeder/Educator: K.C.A. Boraine (P2) · Frances Baard District
+  </div>
+</div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LESSON 1 — ALGORITME / ALGORITHM
+══════════════════════════════════════════════════════════════════ */
+function lesson1Screen() {
+  const shuffled = S._shuffled;
+  const avail = S.avail1;
+  const chosen = S.chosen1;
+  const res = S.res1;
+  const mood = res==="correct" ? "happy" : res==="wrong" ? "sad" : "thinking";
+
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div class="hdr">
+    <button class="back" onclick="S.screen='home';render()" title="Terug/Back">◀</button>
+    <div class="bob">${robo(mood,48)}</div>
+    <div>
+      <div class="htitle" style="color:#185FA5">Les 1: Algoritme / Algorithm</div>
+      <div class="hsub">CAPS: C1 Computational Thinking · C2 Present Solutions</div>
+    </div>
+  </div>
+  <div class="bub">${S.name}, 'n algoritme is soos 'n resep — stap vir stap! / An algorithm is like a recipe — step by step! <strong>Klik in die REGTE volgorde / Click in the CORRECT order.</strong></div>
+  <div style="margin:14px 0 8px;font-weight:700;font-size:14px;color:#185FA5">🥪 Maak 'n toebroodjie / Make a sandwich:</div>
+  ${shuffled.map(s => {
+    const isAvail = avail.includes(s.id);
+    const pos = chosen.indexOf(s.id);
+    let cls = "step";
+    let numCls = "step-num";
+    let numContent = "?";
+    let icon = "";
+    const showRes = res !== null;
+    if (showRes) {
+      if (pos >= 0) { cls += " chosen"; numCls += " ok"; numContent = pos+1; }
+      else if (!isAvail) { cls += " disabled"; numCls += " dim"; numContent = "✓"; }
+    } else {
+      if (pos >= 0) { cls += " chosen"; numCls += " ok"; numContent = pos+1; }
+      else if (!isAvail) { cls += " disabled"; numCls += " dim"; numContent = "✓"; }
+    }
+    const clickable = isAvail && !res;
+    return `<div class="${cls}${!clickable?" locked":""}" onclick="${clickable?`selectStep1(${s.id})`:""}" style="${!clickable?"cursor:default":""}">
+  <span class="${numCls}">${numContent}</span>
+  <span>${s.af} / ${s.en}</span>
+</div>`;
+  }).join("")}
+  ${res==="correct" ? `
+<div class="card card-success pop" style="text-align:center;margin-top:14px">
+  <div style="font-size:42px;margin-bottom:4px">🎉</div>
+  <div style="font-size:19px;font-weight:700;color:#0F6E56">Uitstekend! / Excellent!</div>
+  <div style="font-size:13px;color:#555;margin:6px 0 12px">Jy het die algoritme korrek geskryf! / You wrote the algorithm correctly!</div>
+  <div style="font-size:26px;margin-bottom:14px">${starsHtml(3)}</div>
+  <button class="btn btn-wa" onclick="submitWA1()">📲 Stuur via WhatsApp / Submit via WhatsApp</button>
+</div>` : ""}
+  ${res==="wrong" ? `
+<div class="card card-error shake" style="text-align:center;margin-top:14px">
+  <div style="font-size:36px">🤔</div>
+  <div style="font-size:17px;font-weight:700;color:#A32D2D;margin:4px 0">Nie heeltemal reg nie / Not quite!</div>
+  <div style="font-size:12px;color:#555">Dink oor die volgorde / Think about the order of steps.</div>
+</div>` : ""}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    ${chosen.length===6 && !res ? `<button class="btn btn-green" onclick="checkLesson1()">✅ Kyk / Check!</button>` : ""}
+    ${res ? `<button class="btn btn-gray" onclick="resetLesson1()">🔄 Herprobeer / Retry</button>` : ""}
+  </div>
+</div>`;
+}
+
+function selectStep1(id) {
+  if (!S.avail1.includes(id) || S.res1) return;
+  S.chosen1 = [...S.chosen1, id];
+  S.avail1 = S.avail1.filter(x => x !== id);
+  lesson1Screen();
+}
+
+function checkLesson1() {
+  const ok = S.chosen1.every((id,i) => id === i+1);
+  S.res1 = ok ? "correct" : "wrong";
+  if (ok) { S.stars[1] = 3; S.done[1] = true; }
+  lesson1Screen();
+}
+
+function resetLesson1() {
+  const s = shuffle(SANDWICH);
+  S._shuffled = s; S.avail1 = s.map(x=>x.id); S.chosen1 = []; S.res1 = null;
+  lesson1Screen();
+}
+
+function submitWA1() {
+  const steps = SANDWICH.map((s,i) => `Stap ${i+1}: ${s.af} / ${s.en}`).join("\n");
+  const msg = [
+    `🤖 ROBO LEER – Graad/Grade 4 Coding & Robotics`,
+    ``,
+    `👤 Naam/Name: ${S.name}`,
+    `📚 Les/Lesson 1: Algoritme / Algorithm`,
+    `📅 Datum/Date: ${today()}`,
+    `⭐ Sterre/Stars: ★★★ (3/3)`,
+    ``,
+    `📝 Aktiwiteit/Activity:`,
+    `Sandwich algoritme / Sandwich algorithm:`,
+    steps,
+    ``,
+    `✅ Gestuur deur / Sent by ROBO LEER App`,
+    `Laerskool Warrenton · Frances Baard District`,
+  ].join("\n");
+  window.open(wa(msg));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LESSON 2 — ROOSTER / GRID
+══════════════════════════════════════════════════════════════════ */
+function lesson2Screen() {
+  const p = S.pos;
+  const path = S.path2;
+  const won = S.won2;
+  const mood = won ? "surprised" : "happy";
+
+  const gridRows = ROWS.map((rl, ri) => {
+    const cells = COLS.map((_,ci) => {
+      const isBot = p.r===ri && p.c===ci;
+      const isTgt = TARGET.r===ri && TARGET.c===ci;
+      const cls = "grid-cell" + (isBot?" robot":(isTgt?" target":""));
+      return `<div class="${cls}">${isBot ? `<span class="bob">🤖</span>` : (isTgt ? "⭐" : "")}</div>`;
+    }).join("");
+    return `<div style="display:flex;align-items:center;margin-bottom:4px">
+  <span style="width:24px;text-align:center;font-weight:700;font-size:14px;color:#BA7517">${rl}</span>
+  ${cells}
+</div>`;
+  }).join("");
+
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div class="hdr">
+    <button class="back" onclick="S.screen='home';render()">◀</button>
+    <div class="bob">${robo(mood,48)}</div>
+    <div>
+      <div class="htitle" style="color:#BA7517">Les 2: Rooster / Grid</div>
+      <div class="hsub">CAPS: C2 Present Solutions · C3 Execute Commands</div>
+    </div>
+  </div>
+  <div class="bub">${S.name}, help ROBO om na die ⭐ te beweeg! / Help ROBO move to the ⭐! Begin: <strong>A1</strong> → Eindpunt/End: <strong>D3</strong></div>
+  ${won ? `
+<div class="card card-success pop" style="text-align:center;margin-bottom:14px">
+  <div style="font-size:40px;margin-bottom:4px">🌟</div>
+  <div style="font-size:18px;font-weight:700;color:#0F6E56">ROBO het dit geskep! / ROBO made it!</div>
+  <div style="font-size:13px;color:#555;margin:6px 0 10px;font-family:monospace">${path.join(" ")} &nbsp;(${path.length} stappe/steps)</div>
+  <div style="font-size:24px;margin-bottom:14px">${starsHtml(S.stars[2])}</div>
+  <button class="btn btn-wa" onclick="submitWA2()">📲 Stuur via WhatsApp / Submit via WhatsApp</button>
+</div>` : ""}
+  <div style="margin:14px 0;overflow-x:auto">
+    <div style="display:inline-block;min-width:fit-content">
+      <div style="display:flex;padding-left:26px;margin-bottom:4px">
+        ${COLS.map(c=>`<div style="width:72px;text-align:center;font-weight:700;font-size:15px;color:#BA7517">${c}</div>`).join("")}
+      </div>
+      ${gridRows}
+    </div>
+  </div>
+  ${!won ? `
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0">
+  <button class="btn btn-blue btn-sm" onclick="moveGrid(-1,0,'↑')">⬆️ Op / Up</button>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-blue btn-sm" onclick="moveGrid(0,-1,'←')">⬅️ Links</button>
+    <button class="btn btn-blue btn-sm" onclick="moveGrid(1,0,'↓')">⬇️ Af / Down</button>
+    <button class="btn btn-blue btn-sm" onclick="moveGrid(0,1,'→')">➡️ Regs</button>
+  </div>
+</div>` : ""}
+  <div class="card card-info" style="margin-bottom:14px;min-height:50px">
+    <div style="font-size:11px;color:#888;font-weight:600;margin-bottom:4px">Jou algoritme / Your algorithm (${path.length} stappe/steps):</div>
+    <div style="font-family:monospace;font-size:22px;color:#185FA5;font-weight:700;letter-spacing:4px;overflow-wrap:break-word">${path.length > 0 ? path.join(" ") : "…"}</div>
+  </div>
+  <button class="btn btn-gray" onclick="S.pos={r:0,c:0};S.path2=[];S.won2=false;lesson2Screen()">🔄 Herprobeer / Reset</button>
+</div>`;
+}
+
+function moveGrid(dr, dc, sym) {
+  if (S.won2) return;
+  const nr = S.pos.r + dr, nc = S.pos.c + dc;
+  if (nr < 0 || nr > 2 || nc < 0 || nc > 3) return;
+  S.path2 = [...S.path2, sym];
+  S.pos = {r:nr, c:nc};
+  if (nr === TARGET.r && nc === TARGET.c) {
+    S.won2 = true;
+    S.stars[2] = S.path2.length <= 5 ? 3 : S.path2.length <= 8 ? 2 : 1;
+    S.done[2] = true;
+  }
+  lesson2Screen();
+}
+
+function submitWA2() {
+  const msg = [
+    `🤖 ROBO LEER – Graad/Grade 4 Coding & Robotics`,
+    ``,
+    `👤 Naam/Name: ${S.name}`,
+    `📚 Les/Lesson 2: Rooster / Grid Navigation`,
+    `📅 Datum/Date: ${today()}`,
+    `⭐ Sterre/Stars: ${"★".repeat(S.stars[2])} (${S.stars[2]}/3)`,
+    ``,
+    `📝 Aktiwiteit/Activity:`,
+    `Startpunt/Start: A1 → Eindpunt/End: D3`,
+    `Algoritme/Algorithm: ${S.path2.join(" ")}`,
+    `Aantal stappe/Number of steps: ${S.path2.length}`,
+    ``,
+    `✅ Gestuur deur / Sent by ROBO LEER App`,
+    `Laerskool Warrenton · Frances Baard District`,
+  ].join("\n");
+  window.open(wa(msg));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LESSON 3 — ONTFOUT / DEBUG
+══════════════════════════════════════════════════════════════════ */
+function lesson3Screen() {
+  const sel = S.sel3, res = S.res3;
+  const mood = res==="correct" ? "happy" : res==="wrong" ? "sad" : "thinking";
+  const showRes = res !== null;
+
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div class="hdr">
+    <button class="back" onclick="S.screen='home';render()">◀</button>
+    <div class="bob">${robo(mood,48)}</div>
+    <div>
+      <div class="htitle" style="color:#0F6E56">Les 3: Ontfout / Debug</div>
+      <div class="hsub">CAPS: C4 – Vind &amp; regstel foute / Find &amp; fix errors</div>
+    </div>
+  </div>
+  <div class="bub">${S.name}, ROBO se program is stukkend! 🐛 <strong>Klik op die VERKEERDE stap / Click the WRONG step!</strong></div>
+  <div style="margin:14px 0 10px;font-weight:700;font-size:14px;color:#0F6E56">🦷 Tande borsel / Brush teeth — watter stap is VERKEERD? / which step is WRONG?</div>
+  ${DEBUG_STEPS.map(s => {
+    const isSel = sel === s.id;
+    let cls = "step";
+    let icon = "○";
+    if (showRes) {
+      if (s.bug) { cls += " bug-found"; icon = "🐛"; }
+      else if (isSel) { cls += " wrong-sel"; icon = "✗"; }
+      else icon = "✓";
+    } else if (isSel) {
+      cls += " chosen"; icon = "▶";
+    }
+    return `<div class="${cls}${showRes?" locked":""}" onclick="${!showRes?`S.sel3=${s.id};lesson3Screen()`:""}" style="${showRes?"cursor:default":""}">
+  <span style="font-size:17px;width:22px;flex-shrink:0">${icon}</span>
+  <span style="flex:1">${s.t}</span>
+  ${s.bug && showRes ? `<span style="font-size:11px;color:#0F6E56;font-weight:700;white-space:nowrap">← FOUT/BUG!</span>` : ""}
+</div>`;
+  }).join("")}
+  ${res==="correct" ? `
+<div class="card card-success pop" style="text-align:center;margin-top:10px">
+  <div style="font-size:40px;margin-bottom:4px">🎉</div>
+  <div style="font-size:18px;font-weight:700;color:#0F6E56">Reg! / Correct!</div>
+  <div style="font-size:12px;color:#555;margin:8px 0 12px;line-height:1.6">
+    Stap 3 borsel tande SONDER tandepasta! / Step 3 brushes teeth WITHOUT toothpaste!<br>
+    ✅ Regstel/Fix: Tandepasta (stap 4) moet VOOR borsel (stap 3) wees!<br>
+    / Toothpaste (step 4) must come BEFORE brushing (step 3)!
+  </div>
+  <div style="font-size:24px;margin-bottom:14px">${starsHtml(3)}</div>
+  <button class="btn btn-wa" onclick="submitWA3()">📲 Stuur via WhatsApp / Submit via WhatsApp</button>
+</div>` : ""}
+  ${res==="wrong" ? `
+<div class="card card-error shake" style="text-align:center;margin-top:10px">
+  <div style="font-size:34px">🤔</div>
+  <div style="font-size:16px;font-weight:700;color:#A32D2D;margin:4px 0">Nee! / No!</div>
+  <div style="font-size:12px;color:#555">Kyk weer mooi! Watter stap is in die VERKEERDE plek? / Look carefully! Which step is in the WRONG place?</div>
+</div>` : ""}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    ${sel && !res ? `<button class="btn btn-green" onclick="checkLesson3()">🔍 Kyk / Check!</button>` : ""}
+    ${res==="wrong" ? `<button class="btn btn-gray" onclick="S.sel3=null;S.res3=null;lesson3Screen()">🔄 Herprobeer / Retry</button>` : ""}
+  </div>
+</div>`;
+}
+
+function checkLesson3() {
+  const s = DEBUG_STEPS.find(x => x.id === S.sel3);
+  if (s && s.bug) { S.res3 = "correct"; S.stars[3] = 3; S.done[3] = true; }
+  else S.res3 = "wrong";
+  lesson3Screen();
+}
+
+function submitWA3() {
+  const msg = [
+    `🤖 ROBO LEER – Graad/Grade 4 Coding & Robotics`,
+    ``,
+    `👤 Naam/Name: ${S.name}`,
+    `📚 Les/Lesson 3: Ontfout / Debugging`,
+    `📅 Datum/Date: ${today()}`,
+    `⭐ Sterre/Stars: ★★★ (3/3)`,
+    ``,
+    `📝 Aktiwiteit/Activity:`,
+    `🐛 Fout/Bug gevind/found:`,
+    `   Stap 3: Borsel tande SONDER tandepasta`,
+    `   Step 3: Brush teeth WITHOUT toothpaste`,
+    ``,
+    `✅ Regstel/Fix:`,
+    `   Stap 4 (tandepasta/toothpaste) moet VOOR`,
+    `   Stap 3 (borsel/brush) wees`,
+    `   Step 4 must come BEFORE Step 3`,
+    ``,
+    `✅ Gestuur deur / Sent by ROBO LEER App`,
+    `Laerskool Warrenton · Frances Baard District`,
+  ].join("\n");
+  window.open(wa(msg));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LESSON 4 — LUSSE / LOOPS
+══════════════════════════════════════════════════════════════════ */
+function lesson4Screen() {
+  const lp = S.loop4, done4 = S.done4;
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div class="hdr">
+    <button class="back" onclick="S.screen='home';render()">◀</button>
+    <div class="bob">${robo("happy",48)}</div>
+    <div>
+      <div class="htitle" style="color:#534AB7">Les 4: Lusse / Loops</div>
+      <div class="hsub">CAPS: C5 Repetition · C6 Patterns</div>
+    </div>
+  </div>
+  <div class="bub">${S.name}, 'n lus/loop sê: "Doen dit X keer!" / A loop says: "Do this X times!" Dit spaar baie tyd! / It saves so much time!</div>
+
+  <div class="card" style="text-align:center;margin:14px 0;border-color:#534AB7">
+    <div style="font-weight:700;font-size:14px;color:#534AB7;margin-bottom:10px">👀 Kyk na die patroon / Look at the pattern:</div>
+    <div style="font-size:42px;letter-spacing:10px;margin-bottom:8px">👏🦶&nbsp;👏🦶&nbsp;👏🦶</div>
+    <div style="font-size:12px;color:#888">👏 Klap hande / Clap hands &nbsp;|&nbsp; 🦶 Stamp voet / Stamp foot</div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:18px">
+    <div style="flex:1;background:#FCEBEB;border-radius:12px;padding:13px;border:1px solid #A32D2D44">
+      <div style="font-weight:700;font-size:12px;color:#A32D2D;margin-bottom:8px">✗ Sonder / Without loop:</div>
+      ${["👏 Klap","🦶 Stamp","👏 Klap","🦶 Stamp","👏 Klap","🦶 Stamp"].map(x=>`<div style="font-size:12px;color:#555;margin-bottom:3px">${x}</div>`).join("")}
+      <div style="font-size:11px;color:#A32D2D;margin-top:8px;font-weight:700">6 instruksies! / 6 instructions!</div>
+    </div>
+    <div style="flex:1;background:#EEEDFE;border-radius:12px;padding:13px;border:1px solid #534AB766">
+      <div style="font-weight:700;font-size:12px;color:#534AB7;margin-bottom:8px">✓ Met / With loop:</div>
+      <div style="background:#fff;border-radius:8px;padding:10px 10px;border:2px solid #534AB7;margin-bottom:8px">
+        <div style="font-weight:700;font-size:14px;color:#534AB7">REPEAT 3 {</div>
+        <div style="padding-left:14px;margin:4px 0">
+          <div style="font-size:12px;color:#555">→ 👏 Klap</div>
+          <div style="font-size:12px;color:#555">→ 🦶 Stamp</div>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:#534AB7">}</div>
+      </div>
+      <div style="font-size:11px;color:#534AB7;font-weight:700">Slegs 3 lyne! / Only 3 lines!</div>
+    </div>
+  </div>
+
+  <div class="card card-purple" style="text-align:center">
+    <div style="font-weight:700;font-size:14px;color:#534AB7;margin-bottom:14px">🤔 Hoeveel keer herhaal die patroon? / How many times does the pattern repeat?</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:16px">
+      <button onclick="${!done4?"if(S.loop4>1){S.loop4--;lesson4Screen()}":""}" style="width:50px;height:50px;border-radius:50%;background:#534AB7;border:none;color:#fff;font-size:26px;cursor:pointer;font-weight:900">−</button>
+      <span style="font-size:56px;font-weight:900;color:#534AB7;min-width:70px;text-align:center">${lp}</span>
+      <button onclick="${!done4?"if(S.loop4<6){S.loop4++;lesson4Screen()}":""}" style="width:50px;height:50px;border-radius:50%;background:#534AB7;border:none;color:#fff;font-size:26px;cursor:pointer;font-weight:900">+</button>
+    </div>
+    ${!done4 ? `<button class="btn btn-purple" onclick="checkLesson4()">✅ Kyk / Check!</button>` : `
+<div class="pop">
+  <div style="font-size:40px;margin-bottom:6px">🎉</div>
+  <div style="font-size:18px;font-weight:700;color:#534AB7">Reg! 3 keer! / Correct! 3 times!</div>
+  <div style="font-size:12px;color:#555;margin:8px 0 14px">Jy verstaan lusse! / You understand loops!</div>
+  <div style="font-size:24px;margin-bottom:14px">${starsHtml(3)}</div>
+  <button class="btn btn-wa" onclick="submitWA4()">📲 Stuur via WhatsApp / Submit via WhatsApp</button>
+</div>`}
+  </div>
+</div>`;
+}
+
+function checkLesson4() {
+  if (S.loop4 === 3) {
+    S.done4 = true; S.stars[4] = 3; S.done[4] = true;
+    lesson4Screen();
+  } else {
+    alert("Nee! / No!\n\nKyk goed na die patroon / Look carefully at the pattern:\n👏🦶 👏🦶 👏🦶\n\nTel die herhalings / Count the repetitions!");
+  }
+}
+
+function submitWA4() {
+  const msg = [
+    `🤖 ROBO LEER – Graad/Grade 4 Coding & Robotics`,
+    ``,
+    `👤 Naam/Name: ${S.name}`,
+    `📚 Les/Lesson 4: Lusse / Loops`,
+    `📅 Datum/Date: ${today()}`,
+    `⭐ Sterre/Stars: ★★★ (3/3)`,
+    ``,
+    `📝 Aktiwiteit/Activity:`,
+    `Patroon/Pattern: 👏🦶 👏🦶 👏🦶`,
+    `Antwoord/Answer: REPEAT 3`,
+    `Binne lus/Inside loop: Klap 👏 + Stamp 🦶`,
+    ``,
+    `Sonder lus / Without loop: 6 instruksies / instructions`,
+    `Met lus / With loop: 3 lyne / lines — baie beter / much better!`,
+    ``,
+    `✅ Gestuur deur / Sent by ROBO LEER App`,
+    `Laerskool Warrenton · Frances Baard District`,
+  ].join("\n");
+  window.open(wa(msg));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CHAT — OFFLINE ROBO CHAT
+══════════════════════════════════════════════════════════════════ */
+function chatScreen() {
+  document.getElementById("app").innerHTML = `
+<div class="scr">
+  <div class="hdr">
+    <button class="back" onclick="S.screen='home';render()">◀</button>
+    <div class="bob">${robo("happy",46)}</div>
+    <div>
+      <div class="htitle" style="color:#185FA5">Gesels met ROBO / Chat with ROBO</div>
+      <div class="hsub">✅ Werk sonder internet / Works without internet</div>
+    </div>
+  </div>
+  <div class="chat-box" id="chatBox">
+    ${S.msgs.map(m=>`<div class="msg-${m.r}">${m.t}</div>`).join("")}
+  </div>
+  <div class="cin-row">
+    <input id="chatIn" class="cin" placeholder="Vra ROBO / Ask ROBO..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="csend" onclick="sendChat()">➤</button>
+  </div>
+  <div class="qbtns">
+    ${["Wat is 'n algoritme?","What is a loop?","Wat is debugging?","Verduidelik robots","Help!"].map(q=>
+      `<button class="qbtn" onclick="quickSend('${q.replace(/'/g,"&apos;")}')">${q}</button>`
+    ).join("")}
+  </div>
+</div>`;
+  setTimeout(() => {
+    const box = document.getElementById("chatBox");
+    if (box) box.scrollTop = box.scrollHeight;
+    const inp = document.getElementById("chatIn");
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function sendChat() {
+  const inp = document.getElementById("chatIn");
+  const msg = (inp||{}).value || "";
+  if (!msg.trim()) return;
+  if (inp) inp.value = "";
+  S.msgs = [...S.msgs, {r:"u", t:msg.trim()}];
+  chatScreen();
+  setTimeout(() => {
+    S.msgs = [...S.msgs, {r:"a", t:getRoboReply(msg)}];
+    chatScreen();
+  }, 450);
+}
+
+function quickSend(q) {
+  S.msgs = [...S.msgs, {r:"u", t:q}];
+  chatScreen();
+  setTimeout(() => {
+    S.msgs = [...S.msgs, {r:"a", t:getRoboReply(q)}];
+    chatScreen();
+  }, 450);
+}
+
+/* ─ Boot ─ */
+render();
+</script>
+</body>
+</html>

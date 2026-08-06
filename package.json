@@ -1,0 +1,20 @@
+{
+  "name": "robo-leer",
+  "version": "1.0.0",
+  "description": "ROBO LEER – Graad 4 Coding & Robotics interactive learning app / Grade 4 Coding & Robotics interactive learning app. Laerskool Warrenton, Frances Baard District, Northern Cape.",
+  "author": "K.C.A. Boraine – Laerskool Warrenton",
+  "license": "MIT",
+  "scripts": {
+    "start": "live-server --port=3000 --open=index.html",
+    "dev": "live-server --port=3000 --open=index.html",
+    "serve": "npx http-server -p 3000 -o"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "keywords": ["education", "coding", "robotics", "grade4", "south-africa", "afrikaans", "caps", "caps-curriculum"],
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
