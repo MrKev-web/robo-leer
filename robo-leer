@@ -1,0 +1,16 @@
+git remote add origin https://github.com/YOURUSERNAME/robo-leer.git
+git branch -M main
+git push -u origin main
+
+Step 3 — Open in Claude Code
+
+bash
+git clone https://github.com/YOURUSERNAME/robo-leer.git
+cd robo-leer
+
+Then tell Claude Code: "Run a dev server and let's add [whatever's next]."
+
+Give me your GitHub username if you'd like me to pre-fill the remote URL in package.json.
+
+Robo leer.tar
+GZ 
